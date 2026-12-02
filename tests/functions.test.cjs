@@ -3,7 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
 const vm = require("node:vm");
-function functionHandler(file, identity, { permitted = true, fetcher } = {}) {
+function functionHandler(
+  file,
+  identity,
+  { permitted = true, quotaResult, fetcher } = {},
+) {
   let handler;
   let forwarded = 0;
   const events = [];
@@ -41,7 +45,10 @@ function functionHandler(file, identity, { permitted = true, fetcher } = {}) {
                   ...identity,
                   admin: {
                     ...identity.admin,
-                    rpc: async () => ({ data: permitted, error: null }),
+                    rpc: async () => ({
+                      data: quotaResult ?? (permitted ? "ok" : "daily"),
+                      error: null,
+                    }),
                   },
                 };
               },
@@ -83,6 +90,17 @@ function functionHandler(file, identity, { permitted = true, fetcher } = {}) {
 const placesFile = "supabase/functions/places/index.ts";
 const url =
   "https://project.supabase.co/functions/v1/places/nearbysearch/json?location=40,-74&radius=1000";
+test("monthly spending cutoff stops provider calls and avoids claiming a daily reset", async () => {
+  const f = functionHandler(
+    placesFile,
+    { user: { id: "guest" } },
+    { quotaResult: "budget" },
+  );
+  const response = await f.handler(new Request(url));
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error_message, /Monthly/);
+  assert.equal(f.forwarded(), 0);
+});
 test("hosted Places rejects unauthenticated requests without forwarding billable calls", async () => {
   const f = functionHandler(placesFile, null);
   assert.equal((await f.handler(new Request(url))).status, 401);

@@ -66,9 +66,10 @@ async function handle(req: Request, usage: Usage) {
     Deno.env.get("GOOGLE_DAILY_REQUEST_LIMIT") || 100,
   );
   const { data: permitted, error: quotaError } = await identity.admin.rpc(
-    "take_restaurant_quota",
+    "reserve_restaurant_request",
     {
       subject: identity.user.id,
+      request_kind: usage.route,
       daily_limit:
         Number.isInteger(configuredLimit) && configuredLimit > 0
           ? configuredLimit
@@ -77,7 +78,20 @@ async function handle(req: Request, usage: Usage) {
   );
   if (quotaError)
     return json({ error_message: "Restaurant service is unavailable" }, 503);
-  if (!permitted)
+  if (permitted === "budget")
+    return json(
+      {
+        error_message:
+          "Monthly discovery budget reached. Please try again next month.",
+      },
+      503,
+    );
+  if (permitted === "rate")
+    return json(
+      { error_message: "Too many requests. Please wait a minute." },
+      429,
+    );
+  if (permitted !== "ok")
     return json(
       {
         error_message: "Daily discovery limit reached. Please try again later.",
