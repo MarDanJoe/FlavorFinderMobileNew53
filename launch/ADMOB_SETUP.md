@@ -49,3 +49,21 @@ Google readiness sequencing: link the public supported-store listing after publi
 Follow-up read-only account inspection found the published English US-state message associated with two apps, but individual app names/IDs and a privacy-policy URL were not exposed by the inspected views. Earlier owner confirmation of Flavor Finder inclusion and URL entry remains historical evidence; this automated check did not independently reverify it. Do not claim a missing field proves the policy URL is unconfigured.
 
 The generic payment warning remains. The Verification tab displayed Verify your identity with a threshold-based explanatory notice, without an explicit pending/completed result. No bank-verification status was visible. This does not establish the cause of the alert or prove bank verification complete; the account owner must resolve the actual payment-account requirement directly. No financial values/details were collected into repository evidence, and no payment/privacy settings were changed. The additional results-banner native export passed (1,132 modules, 3.1 MB).
+
+## December 2, 2026 — public App Store linkage saved
+
+Owner authorized finishing live-ad setup and signed into AdMob in the in-app browser.
+
+- Independently verified the public US listing: https://apps.apple.com/us/app/flavor-finder-swipe-vote/id6821721808 . Developer Website resolves to https://mardanjoe.github.io/FlavorFinderMobileNew53/ and the published privacy link is correct.
+- **Changed:** linked existing AdMob iOS app4427379837 to App Store ID6821721808. Numeric-ID search returned no match initially; canonical public listing URL returned the exact title/seller/ID. Selected it and saved; settings readback confirmed the store ID. No duplicate app or ad unit was created.
+- Both existing Banner units are present with IDs matching source: Saved list/8641037145 and Voting results/6081831146. No mediation groups or campaigns are configured for them. No new placements or personalization changes.
+- Published English US-state message has Flavor Finder: Swipe & Vote, ID6821721808, selected. The other selected app is Orbit Match; no message changes were made. Privacy & messaging overview also shows one active European message and no IDFA explainer. Individual European app scope was not inspected.
+- Policy Center shows **No current issues**. This does not override the separate app-verification/readiness requirement.
+- App verification reported failure after linking, with generic text saying the app-ads.txt details do not match. Triggered Check for updates once; same result. Status remains **Requires review / Limited ad serving / Verify app to lift limit**. A readiness review has NOT been confirmed as started or approved.
+- Public file https://mardanjoe.github.io/app-ads.txt is HTTP200, text/plain; charset=utf-8,59bytes, and exactly `google.com, pub-7492972275879789, DIRECT, f08c47fec0942fa0` plus newline. It matches AdMob's required snippet. robots.txt is404, not a disallow file. No unnecessary file edits were made. Local Python trust-store failure was avoided by using Node's working certificate validation; TLS verification was never disabled.
+- The app-ads.txt status table has no crawl rows and says no ad requests with app-ads.txt detected yet. Last7days overview initially showed0 requests/impressions/$0. Reporting delay and actual SDK behavior were not established by these counters alone.
+- Owner opened the public App Store version's Saved page for about30seconds and reported **No advertisement**. Successful live ad delivery remains unverified; do not claim readiness or revenue.
+
+Next: allow Google's crawler/store metadata to update after the newly saved store link, then retry verification. Google troubleshooting guidance says allow up to24hours for crawl/verification; the account status page warns domain discovery can take up to7days. If verification still fails, inspect the actual crawled URL once exposed, contact support only with owner authorization, and investigate consent/SDK/request diagnostics if there are still no real requests. Do not repeatedly recreate units or change the matching publisher line. No automated follow-up was scheduled.
+
+Sources: https://support.google.com/admob/answer/9776740 and https://support.google.com/admob/answer/9363762 .
