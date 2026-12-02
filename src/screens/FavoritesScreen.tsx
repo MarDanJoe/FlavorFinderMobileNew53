@@ -1,6 +1,6 @@
 import { SavedAd } from "../components/SavedAd";
 import { DEMO_MODE } from "../config/demo";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   View,
   Text,
@@ -15,6 +15,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/AppNavigator";
+import { useAuth } from "../contexts/AuthContext";
+import type { Restaurant } from "../hooks/useRestaurants";
 import { useLibrary } from "../contexts/LibraryContext";
 import { GoogleAttribution } from "../components/GoogleAttribution";
 import { RestaurantImage } from "../components/RestaurantImage";
@@ -25,6 +27,7 @@ export default function FavoritesScreen() {
   const {
     favorites,
     remove,
+    save,
     ready,
     searchReady,
     error,
@@ -33,6 +36,20 @@ export default function FavoritesScreen() {
     loadMoreSaved,
     savedDetailLimit,
   } = useLibrary();
+  const { user } = useAuth();
+  const account = user?.id ?? "guest";
+  const accountRef = useRef(account);
+  accountRef.current = account;
+  const [undo, setUndo] = useState<{
+    restaurant: Restaurant;
+    position: number;
+  } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const mutationBusy = useRef(false);
+  useEffect(() => {
+    setUndo(null);
+    setMessage("");
+  }, [account]);
   const focused = useIsFocused();
   useEffect(() => {
     if (focused) loadSavedDetails();
@@ -119,6 +136,57 @@ export default function FavoritesScreen() {
           </Text>
         )}
       </View>
+      {undo && (
+        <View
+          style={{
+            paddingHorizontal: 24,
+            paddingBottom: 12,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ flex: 1, color: colors.ink }}
+          >
+            {undo.restaurant.name} removed.
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Undo removing ${undo.restaurant.name}`}
+            disabled={busy || !ready}
+            style={{ padding: 12 }}
+            onPress={async () => {
+              if (mutationBusy.current) return;
+              mutationBusy.current = true;
+              setBusy(true);
+              const requestAccount = account;
+              try {
+                await save(undo.restaurant, undo.position);
+                if (accountRef.current === requestAccount) {
+                  setUndo(null);
+                  setMessage("Saved place restored.");
+                }
+              } catch (e) {
+                if (accountRef.current === requestAccount)
+                  setMessage(
+                    e instanceof Error
+                      ? e.message
+                      : "Could not restore saved place.",
+                  );
+              } finally {
+                mutationBusy.current = false;
+                setBusy(false);
+              }
+            }}
+          >
+            <Text style={{ color: colors.accent, fontWeight: "700" }}>
+              Undo
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
       {missingDetails && ready && (
         <View style={{ paddingHorizontal: 24, paddingBottom: 12 }}>
           <Text
@@ -217,12 +285,32 @@ export default function FavoritesScreen() {
                 <TouchableOpacity
                   accessibilityLabel={`Remove ${item.name} from saved places`}
                   accessibilityRole="button"
-                  onPress={() => {
-                    void remove(item.id)
-                      .then(() =>
-                        setMessage(`${item.name} removed from saved places.`),
-                      )
-                      .catch((e) => setMessage(e.message));
+                  disabled={busy || !ready}
+                  onPress={async () => {
+                    if (mutationBusy.current) return;
+                    mutationBusy.current = true;
+                    setBusy(true);
+                    const requestAccount = account;
+                    const position = favorites.findIndex(
+                      (r) => r.id === item.id,
+                    );
+                    try {
+                      await remove(item.id);
+                      if (accountRef.current === requestAccount) {
+                        setUndo({ restaurant: item, position });
+                        setMessage("");
+                      }
+                    } catch (e) {
+                      if (accountRef.current === requestAccount)
+                        setMessage(
+                          e instanceof Error
+                            ? e.message
+                            : "Could not remove saved place.",
+                        );
+                    } finally {
+                      mutationBusy.current = false;
+                      setBusy(false);
+                    }
                   }}
                   style={{ padding: 10, justifyContent: "center" }}
                 >

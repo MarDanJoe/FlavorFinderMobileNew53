@@ -101,7 +101,7 @@ export function FilterSheet({
             {chips(
               restaurantSortOptions.map((option) => ({
                 label: option.label,
-                selected: (draft.sort ?? "recommended") === option.value,
+                selected: (draft.sort ?? "distance") === option.value,
                 action: () => setDraft({ ...draft, sort: option.value }),
               })),
             )}
@@ -168,6 +168,30 @@ export function FilterSheet({
                 trackColor={{ true: colors.green }}
               />
             </View>
+            <View
+              style={[
+                layout.row,
+                { justifyContent: "space-between", paddingVertical: 12 },
+              ]}
+            >
+              <Text
+                style={{ color: colors.ink, fontSize: 16, fontWeight: "600" }}
+              >
+                Hide hotel listings
+              </Text>
+              <Switch
+                accessibilityLabel="Hide hotel listings"
+                value={draft.hideHotels ?? false}
+                onValueChange={(hideHotels) =>
+                  setDraft({ ...draft, hideHotels })
+                }
+                trackColor={{ true: colors.green }}
+              />
+            </View>
+            <Text style={[layout.subtitle, { fontSize: 12, marginBottom: 20 }]}>
+              Hides places marked as hotels or lodging. Restaurants listed
+              separately inside hotels may still appear.
+            </Text>
           </ScrollView>
           <TouchableOpacity
             style={layout.primary}

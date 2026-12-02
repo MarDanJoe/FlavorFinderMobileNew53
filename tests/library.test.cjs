@@ -114,12 +114,45 @@ test("sorts preserve ties and put unknown prices last in either direction", () =
     parseLibrary(
       JSON.stringify({ favorites: [], preferences: { sort: "bad" } }),
     ).preferences.sort,
-    "recommended",
+    "distance",
   );
   assert.equal(
     parseLibrary(
       JSON.stringify({ favorites: [], preferences: { sort: "rating" } }),
     ).preferences.sort,
     "rating",
+  );
+});
+
+test("hotel filter uses explicit categories and missing sort defaults to distance", () => {
+  assert.equal(
+    exportsObject.isHotelListing([
+      { alias: "restaurant" },
+      { alias: "lodging" },
+    ]),
+    true,
+  );
+  assert.equal(exportsObject.isHotelListing([{ alias: "resort_hotel" }]), true);
+  assert.equal(exportsObject.isHotelListing([{ alias: "restaurant" }]), false);
+  assert.equal(exportsObject.isHotelListing([]), false);
+  assert.equal(
+    parseLibrary(JSON.stringify({ favorites: [], preferences: {} })).preferences
+      .sort,
+    "distance",
+  );
+  assert.equal(
+    parseLibrary(
+      JSON.stringify({
+        favorites: [],
+        preferences: { sort: "recommended", hideHotels: true },
+      }),
+    ).preferences.sort,
+    "recommended",
+  );
+  assert.equal(
+    parseLibrary(
+      JSON.stringify({ favorites: [], preferences: { hideHotels: true } }),
+    ).preferences.hideHotels,
+    true,
   );
 });

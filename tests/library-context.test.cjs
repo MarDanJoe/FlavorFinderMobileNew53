@@ -200,3 +200,39 @@ test("Saved hydration waits for an in-flight save and preserves it across consec
     ["new-save"],
   );
 });
+
+test("undo restores original saved order without duplicates and persists", async () => {
+  let raw = null;
+  const app = harness({
+    storage: {
+      getItem: async () => raw,
+      setItem: async (_key, value) => {
+        raw = value;
+      },
+    },
+  });
+  app.render();
+  await app.flush();
+  const place = (id) => ({
+    id,
+    name: id,
+    rating: 4,
+    distance: 1,
+    categories: [],
+    location: {},
+  });
+  for (const id of ["last", "middle", "first"]) {
+    await app.render().save(place(id));
+  }
+  await app.render().remove("middle");
+  await app.render().save(place("middle"), 1);
+  await app.render().save(place("middle"), 1);
+  assert.deepEqual(
+    app.render().favorites.map((r) => r.id),
+    ["first", "middle", "last"],
+  );
+  assert.deepEqual(
+    JSON.parse(raw).favorites.map((r) => r.id),
+    ["first", "middle", "last"],
+  );
+});

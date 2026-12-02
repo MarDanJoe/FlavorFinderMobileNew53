@@ -29,6 +29,7 @@ export function sortRestaurants<
 }
 export interface Preferences {
   sort?: RestaurantSort;
+  hideHotels?: boolean;
   radius: number;
   rating: number;
   price: string[];
@@ -40,6 +41,8 @@ export interface LibraryData {
   preferences: Preferences;
 }
 export const defaultPreferences: Preferences = {
+  sort: "distance",
+  hideHotels: false,
   radius: 8047,
   rating: 0,
   price: [],
@@ -86,9 +89,10 @@ export function parseLibrary(raw: string | null): LibraryData {
         : [],
       cuisine: typeof p.cuisine === "string" ? p.cuisine.slice(0, 100) : "",
       openNow: p.openNow === true,
+      hideHotels: p.hideHotels === true,
       sort: restaurantSortOptions.some((option) => option.value === p.sort)
         ? p.sort
-        : "recommended",
+        : "distance",
     },
   };
 }
@@ -131,4 +135,20 @@ export class PersistentLibrary {
     this.pending = task;
     return task;
   }
+}
+
+export function isHotelListing(categories: Array<{ alias: string }>): boolean {
+  return categories.some(({ alias }) =>
+    [
+      "lodging",
+      "hotel",
+      "motel",
+      "resort_hotel",
+      "extended_stay_hotel",
+      "hostel",
+      "inn",
+      "bed_and_breakfast",
+      "guest_house",
+    ].includes(alias),
+  );
 }

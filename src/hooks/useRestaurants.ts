@@ -3,7 +3,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import * as Location from "expo-location";
 import { searchRestaurants } from "../services/api";
 import { ENV } from "../config/env";
-import { sortRestaurants, type RestaurantSort } from "../services/library";
+import {
+  sortRestaurants,
+  isHotelListing,
+  type RestaurantSort,
+} from "../services/library";
 
 // Helper function to calculate distance between two points using Haversine formula
 const calculateDistance = (
@@ -71,6 +75,7 @@ interface UseRestaurantsParams {
   price?: string[];
   cuisine?: string;
   openNow?: boolean;
+  hideHotels?: boolean;
 }
 
 export const useRestaurants = (params?: UseRestaurantsParams) => {
@@ -93,9 +98,10 @@ export const useRestaurants = (params?: UseRestaurantsParams) => {
   const rating = params?.rating ?? 0;
   const cuisine = params?.cuisine ?? "";
   const openNow = params?.openNow ?? false;
+  const hideHotels = params?.hideHotels ?? false;
   const prices = JSON.stringify(params?.price ?? []);
   const enabled = params?.enabled !== false;
-  const sort = params?.sort ?? "recommended";
+  const sort = params?.sort ?? "distance";
   const sourceOrder = useRef(new Map<string, number>());
   const sortRef = useRef(sort);
   sortRef.current = sort;
@@ -127,6 +133,7 @@ export const useRestaurants = (params?: UseRestaurantsParams) => {
     prices,
     cuisine,
     openNow,
+    hideHotels,
     refreshVersion,
   ]);
   // Never expose a previous area's cards, even before effects clear state.
@@ -277,6 +284,7 @@ export const useRestaurants = (params?: UseRestaurantsParams) => {
               if (
                 seen.current.has(restaurant.id) ||
                 restaurant.rating < rating ||
+                (hideHotels && isHotelListing(restaurant.categories)) ||
                 (!DEMO_MODE && restaurant.distance * 1609.34 > radius)
               )
                 return false;
@@ -317,7 +325,7 @@ export const useRestaurants = (params?: UseRestaurantsParams) => {
         }
       }
     },
-    [enabled, location, radius, rating, prices, cuisine, openNow],
+    [enabled, location, radius, rating, prices, cuisine, openNow, hideHotels],
   );
 
   useEffect(() => {

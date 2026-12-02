@@ -28,7 +28,7 @@ interface Library {
   ready: boolean;
   searchReady: boolean;
   error: string | null;
-  save: (r: Restaurant) => Promise<void>;
+  save: (r: Restaurant, position?: number) => Promise<void>;
   remove: (id: string) => Promise<void>;
   updatePreferences: (p: Preferences) => Promise<void>;
   reload: () => void;
@@ -140,12 +140,16 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         loadSavedDetails,
         loadMoreSaved: () => setDetailLimit((value) => value + 3),
         savedDetailLimit: detailLimit,
-        save: (r) =>
+        save: (r, position = 0) =>
           mutate((value) => ({
             ...value,
             favorites: value.favorites.some((item) => item.id === r.id)
               ? value.favorites
-              : [r, ...value.favorites],
+              : [
+                  ...value.favorites.slice(0, position),
+                  r,
+                  ...value.favorites.slice(position),
+                ],
           })),
         remove: (id) =>
           mutate((value) => ({

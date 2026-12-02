@@ -23,7 +23,7 @@ import { colors, layout } from "../theme";
 type Area = { latitude: number; longitude: number; label: string } | null;
 type Search = { preferences: Preferences; area: Area };
 export function roomSearchSummary({ preferences: p, area }: Search) {
-  return `${area?.label ?? "Current location"} · ${(p.radius / 1609.344).toFixed(0)} miles · ${p.cuisine || "All flavors"} · ${p.rating ? `${p.rating}+ stars` : "Any rating"} · ${p.price.length ? p.price.join(", ") : "Any price"} · ${p.openNow ? "Open now" : "Any hours"} · ${restaurantSortOptions.find((option) => option.value === (p.sort ?? "recommended"))?.label ?? "Recommended"}`;
+  return `${area?.label ?? "Current location"} · ${(p.radius / 1609.344).toFixed(0)} miles · ${p.cuisine || "All flavors"} · ${p.rating ? `${p.rating}+ stars` : "Any rating"} · ${p.price.length ? p.price.join(", ") : "Any price"} · ${p.hideHotels ? "Hide hotel listings · " : ""}${p.openNow ? "Open now" : "Any hours"} · ${restaurantSortOptions.find((option) => option.value === (p.sort ?? "distance"))?.label ?? "Nearest first"}`;
 }
 export default function RoomSetupScreen({
   navigation,
