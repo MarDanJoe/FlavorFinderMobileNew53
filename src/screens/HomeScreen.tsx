@@ -1,3 +1,4 @@
+import { nextSearchRadius } from "../services/library";
 import React, { useMemo, useRef, useState } from "react";
 import {
   View,
@@ -59,6 +60,11 @@ export function HomeScreen({
     currentIndex,
     total,
   } = discovery;
+  const expansion = nextSearchRadius(library.preferences.radius);
+  const exhausted =
+    !loading &&
+    !restaurant &&
+    (!error || /all matching|No more restaurants match/.test(error));
   const [showFilters, setShowFilters] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -305,6 +311,45 @@ export function HomeScreen({
               >
                 {error || "Try a different cuisine or widen your distance."}
               </Text>
+              {exhausted && expansion && (
+                <TouchableOpacity
+                  style={layout.primary}
+                  accessibilityRole="button"
+                  disabled={busy || !library.ready}
+                  onPress={async () => {
+                    setBusy(true);
+                    try {
+                      await library.updatePreferences({
+                        ...library.preferences,
+                        radius: expansion.meters,
+                      });
+                      setMessage("");
+                    } catch (e) {
+                      setMessage(
+                        e instanceof Error
+                          ? e.message
+                          : "Could not expand your search.",
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <Text style={layout.primaryText}>
+                    Expand search to {expansion.miles} miles
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {exhausted && expansion && (
+                <Text
+                  style={[
+                    layout.subtitle,
+                    { textAlign: "center", marginVertical: 12 },
+                  ]}
+                >
+                  Keeps your cuisine, price, rating and hotel filters.
+                </Text>
+              )}
               <TouchableOpacity
                 style={layout.primary}
                 onPress={() => discovery.refreshRestaurants()}

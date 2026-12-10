@@ -152,3 +152,12 @@ export function isHotelListing(categories: Array<{ alias: string }>): boolean {
     ].includes(alias),
   );
 }
+
+export function nextSearchRadius(
+  radius: number,
+): { meters: number; miles: number } | null {
+  const miles = [1, 5, 10, 15, 25, 30].find(
+    (value) => Math.round(value * 1609.34) > radius + 2,
+  );
+  return miles ? { meters: Math.round(miles * 1609.34), miles } : null;
+}

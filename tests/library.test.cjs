@@ -156,3 +156,11 @@ test("hotel filter uses explicit categories and missing sort defaults to distanc
     true,
   );
 });
+
+test("radius expansion chooses the next distance and respects the provider maximum", () => {
+  assert.equal(exportsObject.nextSearchRadius(8047).miles, 10);
+  assert.equal(exportsObject.nextSearchRadius(24140).miles, 25);
+  assert.equal(exportsObject.nextSearchRadius(40234).miles, 30);
+  assert.equal(exportsObject.nextSearchRadius(48280), null);
+  assert.equal(exportsObject.nextSearchRadius(50000), null);
+});

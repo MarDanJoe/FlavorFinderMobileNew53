@@ -121,6 +121,16 @@ function harness() {
           nextRestaurant: () => index++,
         }),
       };
+    if (name === "../services/library") {
+      const module = { exports: {} };
+      new Function(
+        "exports",
+        ts.transpileModule(fs.readFileSync("src/services/library.ts", "utf8"), {
+          compilerOptions: { module: ts.ModuleKind.CommonJS },
+        }).outputText,
+      )(module.exports);
+      return module.exports;
+    }
     if (name === "../contexts/LibraryContext")
       return { useLibrary: () => library };
     if (name === "../config/demo") return { DEMO_MODE: false };
