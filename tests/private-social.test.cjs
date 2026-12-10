@@ -52,8 +52,25 @@ test("private visits require accepted friendship and blocking removes access", a
     await as(b);
     await db.exec(`insert into social_blocks values('${b}','${a}')`);
     assert.equal(await count(), 0);
+    await db.exec(`delete from social_blocks where blocker='${b}'`);
+    assert.equal(await count(), 0); // Unblocking does not restore friendship.
     await as(a);
     assert.equal(await count(), 2);
+    await assert.rejects(
+      db.exec(
+        `insert into dining_visits(user_id,place_id,place_label,food_quality) values('${a}','bad','Invalid rating',6)`,
+      ),
+    );
+    await as(c);
+    const lookup = await db.query("select * from find_social_profile('alice')");
+    assert.equal(lookup.rows[0].handle, "alice");
+    assert.equal("email" in lookup.rows[0], false);
+    await assert.rejects(
+      db.exec(
+        `insert into dining_visits(user_id,place_id,place_label) values('${a}','spoof','Not mine')`,
+      ),
+    );
+    await as(a);
     await db.exec(`delete from dining_visits where place_id='place_1'`);
     assert.equal(await count(), 1);
   } finally {

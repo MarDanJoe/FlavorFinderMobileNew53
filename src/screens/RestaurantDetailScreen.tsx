@@ -217,6 +217,13 @@ export function RestaurantDetailScreen({ route, navigation }: Props) {
                   : "Save for a delicious day"}
             </Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[layout.primary, { marginTop: 12 }]}
+            onPress={() => navigation.navigate("Friends", { placeId: id })}
+          >
+            <Text style={layout.primaryText}>I ate here · Rate my visit</Text>
+          </TouchableOpacity>
           {!!message && (
             <Text
               accessibilityLiveRegion="polite"

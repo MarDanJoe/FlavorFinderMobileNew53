@@ -46,6 +46,13 @@ export default function ProfileScreen() {
         <Text style={[layout.title, { marginTop: 10 }]}>
           Made for your appetite.
         </Text>
+        <TouchableOpacity
+          style={layout.primary}
+          onPress={() => navigation.navigate("Friends")}
+          accessibilityRole="button"
+        >
+          <Text style={layout.primaryText}>Friends & my meals</Text>
+        </TouchableOpacity>
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text

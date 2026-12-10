@@ -59,7 +59,7 @@ alter table public.social_reports enable row level security;
 revoke all on public.social_profiles,public.friendships,public.social_blocks,public.dining_visits,public.social_reports from anon,authenticated;
 grant select,insert,update,delete on public.social_profiles,public.friendships,public.social_blocks,public.dining_visits to authenticated;
 grant select,insert on public.social_reports to authenticated;
-create policy profile_read on public.social_profiles for select to authenticated using(user_id=auth.uid() or public.social_friends(auth.uid(),user_id));
+create policy profile_read on public.social_profiles for select to authenticated using(user_id=auth.uid() or (not public.social_blocked(auth.uid(),user_id) and exists(select 1 from public.friendships f where (f.requester=auth.uid() and f.recipient=user_id) or (f.recipient=auth.uid() and f.requester=user_id))));
 create policy profile_write on public.social_profiles for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid() and public.registered_social_user());
 create policy friendship_read on public.friendships for select to authenticated using(auth.uid() in(requester,recipient));
 create policy friendship_request on public.friendships for insert to authenticated with check(requester=auth.uid() and not accepted and public.registered_social_user() and not public.social_blocked(requester,recipient));
@@ -81,3 +81,9 @@ create function public.find_social_profile(query_handle text) returns table(user
 $$;
 revoke all on function public.find_social_profile(text),public.social_blocked(uuid,uuid),public.social_friends(uuid,uuid),public.registered_social_user() from public;
 grant execute on function public.find_social_profile(text),public.social_blocked(uuid,uuid),public.social_friends(uuid,uuid),public.registered_social_user() to authenticated;
+
+-- Blocking also ends pending/accepted connections; unblocking never restores sharing.
+create function public.end_blocked_friendship() returns trigger language plpgsql security definer set search_path='' as $$
+ begin delete from public.friendships where (requester=new.blocker and recipient=new.blocked) or (requester=new.blocked and recipient=new.blocker); return new; end
+$$;
+create trigger end_blocked_friendship after insert on public.social_blocks for each row execute function public.end_blocked_friendship();

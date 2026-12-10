@@ -1,3 +1,4 @@
+import FriendsScreen from "../screens/FriendsScreen";
 import React from "react";
 import LegalScreen from "../screens/LegalScreen";
 import RoomSetupScreen from "../screens/RoomSetupScreen";
@@ -21,6 +22,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 // Define the types for our navigation
 export type RootStackParamList = {
+  Friends: { placeId?: string } | undefined;
   Legal: { document: "privacy" | "terms" | "support" };
   RoomSetup: { nickname?: string } | undefined;
   Room:
@@ -126,6 +128,7 @@ export const AppNavigator = () => {
     >
       <Stack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
         <Stack.Screen name="MainApp" component={MainTabs} />
+        <Stack.Screen name="Friends" component={FriendsScreen} />
         <Stack.Screen name="Legal" component={LegalScreen} />
         <Stack.Screen name="RoomSetup" component={RoomSetupScreen} />
         <Stack.Screen
