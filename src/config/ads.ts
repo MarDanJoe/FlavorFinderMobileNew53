@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import admob from "./admob.json";
 import { DEMO_MODE } from "./demo";
 // Signed internal builds default to Google test inventory. Live ads require an explicit release setting.
@@ -7,6 +8,12 @@ export const adsMode =
     : process.env.EXPO_PUBLIC_ADS_MODE === "live" && !__DEV__
       ? "live"
       : "test";
-export const savedBannerUnitId = admob.savedBannerUnitId;
+export const savedBannerUnitId =
+  Platform.OS === "android"
+    ? admob.androidSavedBannerUnitId
+    : admob.savedBannerUnitId;
 
-export const resultsBannerUnitId = admob.resultsBannerUnitId;
+export const resultsBannerUnitId =
+  Platform.OS === "android"
+    ? admob.androidResultsBannerUnitId
+    : admob.resultsBannerUnitId;

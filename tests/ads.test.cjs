@@ -88,9 +88,11 @@ test("development and default signed configurations cannot accidentally use live
     new Function("exports", "require", "process", "__DEV__", source)(
       exports,
       (n) =>
-        n === "./demo"
-          ? { DEMO_MODE: demo }
-          : { savedBannerUnitId: "live-unit" },
+        n === "react-native"
+          ? { Platform: { OS: "ios" } }
+          : n === "./demo"
+            ? { DEMO_MODE: demo }
+            : { savedBannerUnitId: "live-unit" },
       { env },
       dev,
     );
@@ -218,7 +220,7 @@ test("result banners fail closed for missing live configuration, denied consent,
     { ready: false },
     { focused: false },
     { mode: "off" },
-    { platform: "android" },
+    { platform: "windows" },
   ]) {
     const f = bannerFixture(args);
     assert.equal(f.render("results"), null);
@@ -226,7 +228,7 @@ test("result banners fail closed for missing live configuration, denied consent,
       args.resultsUnit === "" ||
       args.focused === false ||
       args.mode === "off" ||
-      args.platform === "android"
+      args.platform === "windows"
     )
       assert.equal(f.starts, 0);
   }
@@ -237,4 +239,59 @@ test("a failed banner stays hidden rather than repeatedly requesting ads on rere
     .find((n) => n.type === "Banner")
     .props.onAdFailedToLoad();
   assert.equal(f.render("results"), null);
+});
+
+test("Android supports consent-gated test banners", () => {
+  const f = bannerFixture({ platform: "android" });
+  const ad = f.nodes(f.render("saved")).find((n) => n.type === "Banner");
+  assert.equal(ad.props.unitId, "test-unit");
+  assert.equal(f.starts, 1);
+  assert.equal(
+    bannerFixture({ platform: "android", ready: false }).render("saved"),
+    null,
+  );
+});
+test("platform configuration selects separate Android and iOS live units", () => {
+  const config = require("../src/config/admob.json");
+  const source = ts.transpileModule(
+    fs.readFileSync("src/config/ads.ts", "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        esModuleInterop: true,
+      },
+    },
+  ).outputText;
+  for (const platform of ["ios", "android"]) {
+    const exports = {};
+    new Function("exports", "require", "process", "__DEV__", source)(
+      exports,
+      (name) => {
+        if (name === "react-native") return { Platform: { OS: platform } };
+        if (name === "./demo") return { DEMO_MODE: false };
+        if (name === "./admob.json") return config;
+        throw Error(name);
+      },
+      { env: { EXPO_PUBLIC_ADS_MODE: "live" } },
+      false,
+    );
+    assert.equal(
+      exports.savedBannerUnitId,
+      platform === "android"
+        ? config.androidSavedBannerUnitId
+        : config.savedBannerUnitId,
+    );
+    assert.equal(
+      exports.resultsBannerUnitId,
+      platform === "android"
+        ? config.androidResultsBannerUnitId
+        : config.resultsBannerUnitId,
+    );
+    assert.notEqual(exports.savedBannerUnitId, exports.resultsBannerUnitId);
+  }
+  const resolved = require("../app.config.cjs")({ config: {} });
+  const plugin = resolved.plugins.find(
+    (p) => Array.isArray(p) && p[0] === "react-native-google-mobile-ads",
+  );
+  assert.equal(plugin[1].androidAppId, config.androidAppId);
 });

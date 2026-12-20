@@ -23,7 +23,7 @@ module.exports = ({ config }) => {
         "react-native-google-mobile-ads",
         {
           iosAppId: admob.iosAppId,
-          androidAppId: "ca-app-pub-3940256099942544~3347511713",
+          androidAppId: admob.androidAppId,
           delayAppMeasurementInit: true,
           skAdNetworkItems: ["cstr6suwn9.skadnetwork"],
         },

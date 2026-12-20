@@ -12,7 +12,10 @@ import { colors } from "../theme";
 const options = { requestNonPersonalizedAdsOnly: true };
 function useAds(eligible = true) {
   const focused = useIsFocused();
-  const enabled = Platform.OS === "ios" && adsMode !== "off" && eligible;
+  const enabled =
+    (Platform.OS === "ios" || Platform.OS === "android") &&
+    adsMode !== "off" &&
+    eligible;
   const state = useSyncExternalStore(
     adsController.subscribe,
     adsController.getSnapshot,
