@@ -2,7 +2,7 @@ const admob = require("./src/config/admob.json");
 const { validateRelease } = require("./scripts/release-config.cjs");
 module.exports = ({ config }) => {
   if (
-    ["production", "preview", "app-store"].includes(
+    ["production", "preview", "app-store", "android-test"].includes(
       process.env.EAS_BUILD_PROFILE,
     )
   ) {

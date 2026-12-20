@@ -12,9 +12,11 @@ The shared native banner component now supports Android, selects Android-specifi
 Before Android public release:
 
 - Finish Play developer verification and create/link the Android store listing in AdMob.
-- Include the Android app in the applicable AdMob privacy messages and verify privacy-policy URL.
+- US-state message now published for Android (3 apps total, December 19, 2026). Check European-message coverage before expanding distribution beyond the US.
 - Confirm app-ads.txt verification and AdMob app readiness after linking the listing.
 - Complete Play Data safety disclosures against the signed Android build.
 - Test consent, privacy choices, Saved banner, and completed-results banner on an Android device using test ads. Never click live ads during testing.
 
-No Android build or Play release was submitted during this setup.
+Android test build preparation: `android-test` extends the production environment with test ads, internal distribution and APK output. Android package is `com.mardanjoe.flavorfinder`. Google Play submission remains pending.
+
+Validation: all 123 tests and TypeScript checks passed. Native Android compilation and physical-device testing are separate gates.
