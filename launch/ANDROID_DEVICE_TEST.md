@@ -1,6 +1,8 @@
 # First Android device test
 
-Build: version 1.1.0, versionCode 2, internal APK with test ads.
+Initial build: version 1.1.0, versionCode 2, internal APK with test ads. Finished successfully.
+
+Owner reported Android system Back/Home buttons overlap the bottom tabs. Source now adds the Android bottom safe-area inset to both tab height and bottom padding, preserving the content space above the system bar. TypeScript and all 8 auth-navigation tests passed. Replacement versionCode 3 is being built; verify on-device with three-button navigation and gesture navigation.
 Expo job: https://expo.dev/accounts/ambrose-industries/projects/flavor-finder/builds/a90a5668-c5d1-4e84-aea6-a837717cd61d
 
 Open the build page on an Android phone and install its APK when the build finishes. Allow installation from that browser only if Android asks; turn that permission back off after installation. No Play developer verification is needed for this direct-install test.
