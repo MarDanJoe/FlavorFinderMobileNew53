@@ -13,7 +13,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { HomeScreen } from "../screens/HomeScreen";
 import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RestaurantDetailScreen } from "../screens/RestaurantDetailScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
 import ProfileScreen from "../screens/ProfileScreen";
@@ -53,6 +54,8 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const MainTabs = () => {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Platform.OS === "android" ? insets.bottom : 0;
   return (
     <Tab.Navigator
       id={undefined}
@@ -76,8 +79,8 @@ const MainTabs = () => {
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopColor: colors.border,
-          height: 76,
-          paddingBottom: 16,
+          height: 76 + bottomInset,
+          paddingBottom: 16 + bottomInset,
           paddingTop: 9,
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: "600", marginTop: 4 },
