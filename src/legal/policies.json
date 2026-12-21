@@ -1,7 +1,7 @@
 {
   "operator": "Flavor Finder",
   "supportEmail": "ohlqcommunity@gmail.com",
-  "updated": "October 29, 2026",
+  "updated": "December 21, 2026",
   "privacy": {
     "title": "Privacy Policy",
     "intro": "Flavor Finder helps you discover places to eat and choose together with friends. This policy describes the current US service and how we handle information.",
@@ -12,11 +12,15 @@
       },
       {
         "title": "Accounts and saved places",
-        "text": "An account is optional. Supabase processes your email, password, display name and authentication activity for sign-in, confirmation and recovery. Passwords are handled by the authentication provider and are not stored in plaintext by Flavor Finder. Authentication sessions are stored in the iPhone keychain or browser storage. Registered users’ saved Google place IDs and discovery preferences are stored for synchronization. Guest favorites and preferences stay on the device; guests receive an anonymous authentication identity for restaurant requests and group participation."
+        "text": "An account is optional. Supabase processes your email, password, display name and authentication activity for sign-in, confirmation and recovery. Passwords are handled by the authentication provider and are not stored in plaintext by Flavor Finder. Authentication sessions are stored in platform secure storage on iPhone and Android, or browser storage. Registered users’ saved Google place IDs and discovery preferences are stored for synchronization. Guest favorites and preferences stay on the device; guests receive an anonymous authentication identity for restaurant requests and group participation."
       },
       {
         "title": "Voting with friends",
         "text": "Rooms store restaurant IDs, a room code, host and member identities, nicknames, votes, progress and the final aggregate scores and winner. People with the code can join while the lobby is open. Members see nicknames and progress; each person can access their own individual votes. Members see aggregate results after voting ends. Small groups may infer individual preferences from totals. Share room codes only with people you intend to invite."
+      },
+      {
+        "title": "Private friends, dining visits and ratings",
+        "text": "Account holders can create a profile with a display name and unique handle. Other signed-in users can look up an exact handle to find that profile and send a friend request. We store friend requests and accepted connections, block records, dining place IDs and labels, visit dates, optional ratings for ambiance, service, food quality, value and overall experience, and your sharing choice. Dining visits are private unless you choose to share them with accepted friends. Blocking prevents access through the friend feed and ends the connection; unblocking does not restore it. You can remove your visits or make shared visits private. Reports include the reporting account, the reported visit or account, and the selected report reason for moderation. Shared visits can reveal where and when you ate; friends may retain information they have already seen."
       },
       {
         "title": "Our service providers",
@@ -24,7 +28,7 @@
       },
       {
         "title": "Retention and deletion",
-        "text": "Saved place IDs, preferences and account records remain until you remove them or delete the account. Room access expires after 24 hours. An hourly cleanup normally deletes room records, memberships and votes within 25 hours of room creation; service pauses or scheduling delays can delay physical deletion. Deleting an account removes its synced library, memberships, individual votes and rooms it hosted. Aggregate scores in another host’s completed room remain until room cleanup. Technical logs, backups and email delivery records may remain under provider retention settings or where required for security or legal obligations; immediate erasure from all provider systems is not guaranteed."
+        "text": "Saved place IDs, preferences and account records remain until you remove them or delete the account. Room access expires after 24 hours. An hourly cleanup normally deletes room records, memberships and votes within 25 hours of room creation; service pauses or scheduling delays can delay physical deletion. Deleting an account removes its synced library, memberships, individual votes and rooms it hosted. Aggregate scores in another host’s completed room remain until room cleanup. Technical logs, backups and email delivery records may remain under provider retention settings or where required for security or legal obligations; immediate erasure from all provider systems is not guaranteed. Deleting an account also removes its social profile, friend connections, blocks and dining visits. Abuse reports may retain their report details after the reported account or visit is removed."
       },
       {
         "title": "Your choices and privacy requests",
